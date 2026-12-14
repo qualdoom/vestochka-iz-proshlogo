@@ -219,7 +219,7 @@ a { color: inherit; }
 .scene-layer[data-scene="clubDoor"] .scene-image { object-position: 59% 55%; }
 .scene-layer[data-scene="hse"] .scene-image { object-position: 48% 47%; }
 .scene-layer[data-scene="savyolovsky"] .scene-image { object-position: 55% 52%; }
-.scene-layer[data-scene="mipt"] .scene-image { object-position: 42% 70%; }
+.scene-layer[data-scene="mipt"] .scene-image { object-position: 42% 20%; }
 .scene-layer.is-entering { animation: scene-enter 550ms ease both; }
 .scene-layer.memory-shift { animation: memory-shift 900ms ease both; }
 .portrait {
