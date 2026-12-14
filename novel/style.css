@@ -217,6 +217,9 @@ a { color: inherit; }
 .scene-layer[data-scene="darkroom"] .scene-image { object-position: 70% 55%; }
 .scene-layer[data-scene="mailbox"] .scene-image { object-position: center 63%; }
 .scene-layer[data-scene="clubDoor"] .scene-image { object-position: 59% 55%; }
+.scene-layer[data-scene="hse"] .scene-image { object-position: 48% 47%; }
+.scene-layer[data-scene="savyolovsky"] .scene-image { object-position: 55% 52%; }
+.scene-layer[data-scene="mipt"] .scene-image { object-position: 42% 70%; }
 .scene-layer.is-entering { animation: scene-enter 550ms ease both; }
 .scene-layer.memory-shift { animation: memory-shift 900ms ease both; }
 .portrait {
@@ -292,9 +295,17 @@ a { color: inherit; }
   background: repeating-linear-gradient(0deg, #edfcd314, #edfcd314 1px, transparent 1px, transparent 6px);
   animation: signal 4s steps(2) infinite;
 }
-.weather[data-mood="flash"].is-flashing { animation: shutter 550ms ease-out both; }
-.parcel { display: none; }
-.weather[data-mood="parcel"].is-flashing .parcel {
+.weather[data-mood="flash"].is-active { animation: shutter 550ms ease-out both; }
+.parcel, .train-light { display: none; }
+.weather[data-mood="train"].is-active .train-light {
+  display: block;
+  position: absolute;
+  inset: 20% -15% 0;
+  background: linear-gradient(109deg, transparent 38%, #e9c4864d 49%, #ffe0aa5e 51%, transparent 65%);
+  mask-image: linear-gradient(0deg, #000, #0008 40%, transparent 89%);
+  animation: train-light 1.65s ease-in-out both;
+}
+.weather[data-mood="parcel"].is-active .parcel {
   display: block;
   position: absolute;
   left: 67%;
@@ -348,6 +359,51 @@ a { color: inherit; }
 }
 .dialogue-copy p:last-child { margin-bottom: 0; }
 .dialogue-copy.is-entering { animation: words-in 240ms ease-out both; }
+.telemetry, .scene-artifact {
+  margin: 0.9rem 0 0;
+  border-radius: 2px;
+}
+.telemetry {
+  padding: 0.83rem 0.95rem;
+  border: 1px solid #576d61;
+  border-left: 4px solid #bfd67a;
+  background: #24352f;
+  color: #f1efdf;
+}
+.telemetry figcaption {
+  margin-bottom: 0.61rem;
+  color: #deedaf;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.telemetry dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.1rem, 1fr));
+  gap: 0.43rem;
+  margin: 0;
+}
+.telemetry dl > div {
+  min-width: 0;
+  padding: 0.47rem 0.51rem;
+  border: 1px solid #7d917e82;
+  background: #1e2b26;
+}
+.telemetry dt { color: #d3ddc9; font-size: 0.69rem; line-height: 1.28; }
+.telemetry dd { margin: 0.16rem 0 0; font: 700 1rem / 1.19 "Courier New", monospace; overflow-wrap: anywhere; }
+.telemetry p { margin: 0.55rem 0 0; color: #e2e8d8; font-size: 0.8rem; line-height: 1.4; }
+.scene-artifact {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 28rem;
+  padding: 0.68rem 0.95rem;
+  border: 1px solid #b5ab78;
+  background: #e8dfb8;
+}
+.scene-artifact img { display: block; width: clamp(4.5rem, 12vw, 8rem); height: auto; }
+.scene-artifact figcaption { color: #522b2a; font: 700 clamp(1.1rem, 2.4vw, 1.6rem) / 1.13 var(--display); }
 .choice-list {
   display: grid;
   gap: 0.52rem;
@@ -461,6 +517,11 @@ a { color: inherit; }
 @keyframes rain-slide { to { translate: -38px 147px; } }
 @keyframes signal { 0%, 86%, 100% { opacity: 0; } 89%, 96% { opacity: 0.8; } }
 @keyframes shutter { from { background: #fff7ddaf; } to { background: transparent; } }
+@keyframes train-light {
+  0% { opacity: 0; transform: translateX(-61%); }
+  29% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(62%); }
+}
 @keyframes fade-room { 0% { opacity: 0; } 55% { opacity: 1; } 100% { opacity: 0.6; } }
 @keyframes envelope {
   0% { opacity: 0; transform: translate(-2.8rem, 1.5rem) rotate(-23deg) scale(0.9); }

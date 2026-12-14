@@ -12,12 +12,16 @@
     kitay: [510, 0.062],
     clubDoor: [480, 0.065],
     club: [220, 0.075],
+    hse: [430, 0.046],
+    savyolovsky: [705, 0.075],
+    mipt: [510, 0.055],
   };
   const cues = {
     mail: [449, 656, 880],
     shift: [436, 318, 243],
     develop: [740, 988],
     signal: [400, 460, 420],
+    train: [294, 440, 392],
     end: [392, 523, 659],
   };
   let context;

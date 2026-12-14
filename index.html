@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="novel/style.css">
   <script defer src="novel/engine.js"></script>
   <script defer src="novel/story.js"></script>
+  <script defer src="novel/campus.js"></script>
   <script defer src="novel/sound.js"></script>
   <script defer src="novel/app.js"></script>
 </head>
@@ -43,7 +44,7 @@
           <div class="glow-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <footer class="home-footer">
-          <p>Три главы <span aria-hidden="true">·</span> Московская ветка</p>
+          <p>Три главы <span aria-hidden="true">·</span> От Китай-города до Физтеха</p>
           <a href="prototype.html">Первый прототип <span aria-hidden="true">↗</span></a>
         </footer>
       </section>
@@ -59,6 +60,7 @@
             <div class="rain"></div>
             <div class="signal"></div>
             <div class="parcel"></div>
+            <div class="train-light"></div>
           </div>
           <header class="stage-caption">
             <div>
@@ -74,6 +76,15 @@
           <p id="dialogue-tag" class="dialogue-tag">История</p>
           <h2 id="speaker" tabindex="-1"></h2>
           <div id="dialogue-copy" class="dialogue-copy"></div>
+          <figure id="telemetry" class="telemetry" hidden>
+            <figcaption id="telemetry-title"></figcaption>
+            <dl id="telemetry-metrics"></dl>
+            <p id="telemetry-notes" hidden></p>
+          </figure>
+          <figure id="scene-artifact" class="scene-artifact" hidden>
+            <img id="artifact-image" width="240" height="240" alt="">
+            <figcaption id="artifact-label"></figcaption>
+          </figure>
           <div id="choice-list" class="choice-list"></div>
           <div id="ending-actions" class="ending-actions" hidden></div>
         </div>

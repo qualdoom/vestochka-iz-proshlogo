@@ -23,8 +23,11 @@
     kitay: { file: "kitay", title: "Китай-город" },
     clubDoor: { file: "club-door", title: "У входа в «Клуб Клуб»" },
     club: { file: "club", title: "Клуб Клуб" },
+    hse: { file: "hse", title: "ВШЭ · Покровский бульвар" },
+    savyolovsky: { file: "savyolovsky", title: "Савёловский вокзал" },
+    mipt: { file: "mipt", title: "МФТИ · Лабораторный корпус" },
   };
-  const supportedPortraits = new Set(["mikhail", "lera", "pavel", "nina", "grigory", "vika", "raya"]);
+  const supportedPortraits = new Set(["mikhail", "lera", "pavel", "nina", "grigory", "vika", "raya", "hana", "aoi", "lin", "nika"]);
   const localeNumber = new Intl.NumberFormat("ru");
   const elements = {
     home: byId("home"),
@@ -40,6 +43,13 @@
     tag: byId("dialogue-tag"),
     speaker: byId("speaker"),
     paragraphs: byId("dialogue-copy"),
+    telemetry: byId("telemetry"),
+    telemetryTitle: byId("telemetry-title"),
+    telemetryMetrics: byId("telemetry-metrics"),
+    telemetryNotes: byId("telemetry-notes"),
+    artifact: byId("scene-artifact"),
+    artifactImage: byId("artifact-image"),
+    artifactLabel: byId("artifact-label"),
     choices: byId("choice-list"),
     endingActions: byId("ending-actions"),
     continue: byId("continue-button"),
@@ -113,6 +123,12 @@
     sound?.setEnabled(soundEnabled);
   }
 
+  function chapterTitle(model) {
+    if (model.arc) return model.arc;
+    if (String(model.era) === "2026") return "Кассета из другого лета";
+    return story.chapters?.[model.chapter]?.title ?? `Глава ${localeNumber.format(model.chapter)}`;
+  }
+
   function syncMenu() {
     elements.galleryCount.textContent = `${model.unlockedEndings.length}/${model.endings.length}`;
     elements.continue.hidden = !state;
@@ -120,10 +136,9 @@
     elements.start.className = state ? "secondary" : "primary";
     elements.start.firstChild.textContent = state ? "Новая история " : "Начать историю ";
     if (state) {
-      const chapter = story.chapters?.[model.chapter]?.title;
       elements.note.textContent = model.ending
         ? `Открыт финал «${model.ending.title}»`
-        : `Сохранено · ${chapter ?? "Июль у переправы"}`;
+        : `Сохранено · ${chapterTitle(model)}`;
     }
   }
 
@@ -132,10 +147,11 @@
   }
 
   function atmosphere(model) {
-    if (["rain", "signal", "embers", "flash", "club"].includes(model.mood)) return model.mood;
+    if (["rain", "signal", "embers", "flash", "club", "train"].includes(model.mood)) return model.mood;
     if (model.effect === "signal") return "signal";
     if (model.effect === "mail") return "parcel";
     if (model.effect === "develop") return "flash";
+    if (model.effect === "train") return "train";
     if (model.scene === "clubDoor") return "rain";
     if (model.scene === "club") return "club";
     if (["pier", "house", "mailbox", "kitay"].includes(model.scene)) return "embers";
@@ -174,15 +190,13 @@
 
     elements.stage.dataset.effect = model.effect ?? "";
     elements.weather.dataset.mood = atmosphere(model);
-    if (["flash", "parcel"].includes(elements.weather.dataset.mood)) {
-      restartAnimation(elements.weather, "is-flashing");
+    if (["flash", "parcel", "train"].includes(elements.weather.dataset.mood)) {
+      restartAnimation(elements.weather, "is-active");
     }
     elements.location.textContent = model.location ?? story.scenes?.[model.scene]?.title ?? scene.title;
-    const chapter = story.chapters?.[model.chapter];
-    elements.era.textContent = era === "2026" ? "Москва · 2026" : `Июль ${era}-го`;
-    elements.chapter.textContent = era === "2026"
-      ? "Кассета из другого лета"
-      : chapter?.title ?? `Глава ${localeNumber.format(model.chapter)}`;
+    const city = model.scene === "mipt" ? "Долгопрудный" : "Москва";
+    elements.era.textContent = era === "2026" ? `${city} · 2026` : `Июль ${era}-го`;
+    elements.chapter.textContent = chapterTitle(model);
   }
 
   function choiceButton(choice, index) {
@@ -218,6 +232,28 @@
     );
   }
 
+  function drawClues(model) {
+    const telemetry = model.telemetry;
+    elements.telemetry.hidden = !telemetry;
+    if (telemetry) {
+      elements.telemetryTitle.textContent = telemetry.title;
+      elements.telemetryMetrics.replaceChildren(...telemetry.metrics.map(({ label, value }) => {
+        const metric = element("div");
+        metric.append(element("dt", label), element("dd", value));
+        return metric;
+      }));
+      elements.telemetryNotes.hidden = !telemetry.notes;
+      elements.telemetryNotes.textContent = telemetry.notes ?? "";
+    }
+
+    elements.artifact.hidden = model.artifact !== "frog";
+    if (!elements.artifact.hidden) {
+      elements.artifactImage.src = "novel/art/frog.webp";
+      elements.artifactImage.alt = "Лягушка в смокинге с секундомером";
+      elements.artifactLabel.textContent = model.artifactLabel ?? "А ты сегодня квакал?";
+    }
+  }
+
   function drawDialogue(model, firstEnding) {
     const character = story.characters?.[model.speaker];
     const ending = model.ending;
@@ -227,6 +263,7 @@
     elements.speaker.textContent = ending?.title ?? character?.name ?? model.speaker ?? "Весточка из прошлого";
     elements.paragraphs.replaceChildren(...model.text.map(text => element("p", text)));
     restartAnimation(elements.paragraphs, "is-entering");
+    drawClues(model);
     elements.choices.replaceChildren(...model.choices.map(choiceButton));
     drawEnding(ending);
     if (firstEnding) elements.live.textContent = `Открыт финал «${ending.title}».`;
