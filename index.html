@@ -3,63 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#201a17">
-  <meta name="description" content="Двумерное нарративное приключение о доме, который меняется вместе с прошлым.">
+  <meta name="theme-color" content="#191e1c">
+  <meta name="description" content="Летняя визуальная новелла о доме, который помнит два разных июля.">
   <title>Весточка из прошлого</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="game.js"></script>
-  <script defer src="ui.js"></script>
+  <link rel="stylesheet" href="novel/style.css">
+  <script defer src="novel/engine.js"></script>
+  <script defer src="novel/story.js"></script>
+  <script defer src="novel/sound.js"></script>
+  <script defer src="novel/app.js"></script>
 </head>
 <body>
   <div class="shell">
     <header class="masthead">
-      <div class="wordmark">
+      <button class="wordmark" id="menu-button" type="button" aria-label="Главное меню">
         <span class="stamp" aria-hidden="true"></span>
-        <span>Весточка<br>из прошлого</span>
-      </div>
-      <button class="reset" id="reset" type="button" hidden>Начать заново</button>
+        <span>Весточка <i>из прошлого</i></span>
+      </button>
+      <nav class="tools" aria-label="Меню игры">
+        <button id="journal-button" type="button" hidden>Дневник</button>
+        <button id="gallery-button" type="button">Финалы <span class="count" id="gallery-count"></span></button>
+        <button id="sound-button" type="button" aria-pressed="false">Звук <span id="sound-status">выкл.</span></button>
+      </nav>
     </header>
 
-    <noscript><p class="notice">Для игры нужно включить JavaScript в браузере.</p></noscript>
-    <main id="episode">
-      <div class="scene-heading">
-        <p class="era" id="era"></p>
-        <h1 id="scene-title" tabindex="-1"></h1>
-      </div>
-      <div class="layout">
-        <figure class="scene" id="scene">
-          <div class="picture">
-            <img id="scene-image" width="764" height="508" alt="" draggable="false">
-            <span class="work-detail" id="work-detail" aria-hidden="true" hidden></span>
-            <div class="hotspots" id="hotspots" role="group" aria-label="Что можно осмотреть"></div>
+    <noscript><p class="notice">Для игры нужно включить JavaScript.</p></noscript>
+    <main>
+      <section id="home" class="home" aria-labelledby="home-title">
+        <div class="cover">
+          <div class="cover-content">
+            <p class="cover-caption"><span></span>Визуальная новелла</p>
+            <h1 id="home-title" tabindex="-1">Весточка<br><i>из прошлого</i></h1>
+            <p class="synopsis">Июль 1986-го. В доме покойного дяди Михаил находит почтовый ящик, куда письма приходят на двенадцать лет раньше.</p>
+            <div class="home-actions">
+              <button id="continue-button" class="primary" type="button" hidden>Продолжить <span aria-hidden="true">→</span></button>
+              <button id="start-button" class="primary" type="button">Начать историю <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="continue-note" class="continue-note" hidden></p>
           </div>
-          <figcaption class="roleline">
-            <span class="chapter" id="chapter"></span>
-            <span id="role"></span>
-          </figcaption>
-        </figure>
+          <div class="glow-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <footer class="home-footer">
+          <p>Три главы <span aria-hidden="true">·</span> Московская ветка</p>
+          <a href="prototype.html">Первый прототип <span aria-hidden="true">↗</span></a>
+        </footer>
+      </section>
 
-        <section class="panel" id="panel" aria-labelledby="panel-title">
-          <div class="panel-header">
-            <span id="panel-label" class="panel-label"></span>
-            <button type="button" id="close" class="close" aria-label="Закрыть описание" hidden>×</button>
+      <section class="play" id="play" aria-labelledby="location" hidden>
+        <div class="stage" id="stage">
+          <div class="scene-layer" id="scene-layer">
+            <img id="scene-image" class="scene-image" width="1536" height="1024" alt="">
+            <img id="portrait" class="portrait" alt="" hidden>
           </div>
-          <h2 id="panel-title" tabindex="-1"></h2>
-          <div class="copy" id="panel-copy"></div>
-          <img class="detail" id="panel-image" src="assets/mailbox.jpeg" width="764" height="508" alt="Старый почтовый ящик с конвертом" hidden>
-          <div class="actions" id="panel-actions"></div>
-        </section>
-      </div>
+          <div id="weather" class="weather" aria-hidden="true">
+            <div class="glow-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="rain"></div>
+            <div class="signal"></div>
+            <div class="parcel"></div>
+          </div>
+          <header class="stage-caption">
+            <div>
+              <p id="era" class="era"></p>
+              <h1 id="location" tabindex="-1"></h1>
+            </div>
+            <p id="chapter-title" class="chapter-title"></p>
+          </header>
+        </div>
+
+        <div class="dialogue" id="dialogue">
+          <div class="page-marker" aria-hidden="true"></div>
+          <p id="dialogue-tag" class="dialogue-tag">История</p>
+          <h2 id="speaker" tabindex="-1"></h2>
+          <div id="dialogue-copy" class="dialogue-copy"></div>
+          <div id="choice-list" class="choice-list"></div>
+          <div id="ending-actions" class="ending-actions" hidden></div>
+        </div>
+        <p id="play-hint" class="play-hint">Клавиши 1–9 выбирают реплики и действия.</p>
+      </section>
+      <p class="notice" id="app-error" role="alert" hidden>История не загрузилась. Проверьте, что открыли index.html из полной папки игры.</p>
     </main>
-
-    <footer class="episode-footer">
-      <ol class="timeline" id="timeline" aria-label="Ход эпизода">
-        <li data-phase="letter">Письмо</li>
-        <li data-phase="present">Приезд</li>
-        <li data-phase="past">Прошлое</li>
-        <li data-phase="changed">Возвращение</li>
-      </ol>
-    </footer>
   </div>
+
+  <dialog id="overlay" class="overlay" aria-labelledby="overlay-title">
+    <div class="overlay-head">
+      <h2 id="overlay-title"></h2>
+      <button id="overlay-close" class="overlay-close" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div id="overlay-body" class="overlay-body"></div>
+  </dialog>
+  <p class="sr-only" id="live" role="status"></p>
 </body>
 </html>
